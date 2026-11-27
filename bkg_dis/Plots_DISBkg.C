@@ -254,6 +254,7 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   // Global style
   gROOT->ProcessLine("set_ePIC_style()");
   gStyle->SetCanvasPreferGL(kTRUE);
+  TGaxis::SetMaxDigits(4);
   
   // Draw options and scaling
   h_t_Truth->Scale(scale_DVCS);
@@ -613,7 +614,7 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   h_pTmExc_DISHQ2->Scale(scale_DISHi);
 
   // TEMPORARY - need to rebin DVCS; 5 to 1
-  h_pTmExc_DVCS->Rebin(5);
+  //h_pTmExc_DVCS->Rebin(5);
   //---------------------------------------
   
   // Draw options
@@ -632,6 +633,7 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   // Axes options
   h_pTmExc_DVCS->SetTitle("");
   h_pTmExc_DVCS->GetXaxis()->SetTitle("p_{T,miss}(e'p'#gamma) (Reco) [GeV]");
+  h_pTmExc_DVCS->GetXaxis()->SetRangeUser(-0.2,3.);
   h_pTmExc_DVCS->GetYaxis()->SetTitle(Form("Counts / %.2f GeV",h_pTmExc_DVCS->GetBinWidth(1)));
   // Draw
   h_pTmExc_DVCS->Draw("hist");
@@ -772,13 +774,6 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   tePICLabel_left2->SetTextSize(0.037);
   tePICLabel_left2->Draw("same");
   // Add legend
-  // TLegend* lcoplan = new TLegend(0.14,0.69, 0.49, 0.84);
-  // lcoplan->SetLineWidth(0);
-  // lcoplan->SetFillStyle(0);
-  // lcoplan->AddEntry(h_CoplanRP_DVCS,"DVCS","lf");
-  // lcoplan->AddEntry(h_CoplanRP_DISLQ2,"DIS - 1 < Q^{2} < 10 GeV^{2}","lf");
-  // lcoplan->AddEntry(h_CoplanRP_DISHQ2,"DIS - 10 < Q^{2} < 100 GeV^{2}","lf");
-  // lcoplan->SetTextSize(0.035);
   lcoplan->Draw();
   // Fit and draw
   if(h_CoplanRP_DVCS->GetEntries() > 0){
@@ -812,12 +807,12 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   // Close canvases
   ct_DISlo->Close();
   ct_DIShi->Close();
-  //ct_DISall->Close();
-  //ct_DISeg->Close();
+  ct_DISall->Close();
+  ct_DISeg->Close();
   ct_Ratio->Close();
-  //cpTmiss->Close();
+  cpTmiss->Close();
   //cCoplanB0->Close();
-  //cCoplanRP->Close();
+  cCoplanRP->Close();
     
   return;
 }
