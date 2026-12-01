@@ -1078,6 +1078,7 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   // Axes
   h_pTmiss_RP->GetXaxis()->SetTitle("p_{T,miss} [GeV]");
   h_pTmiss_RP->GetXaxis()->SetTitleOffset(1.10);
+  h_pTmiss_RP->GetXaxis()->SetRangeUser(-0.2,3.0);
   h_pTmiss_RP->GetYaxis()->SetTitle("Counts / 0.01 GeV");
   h_pTmiss_RP->GetYaxis()->SetRangeUser(0.5,5*h_pTmiss_RP->GetMaximum());
   // Draw

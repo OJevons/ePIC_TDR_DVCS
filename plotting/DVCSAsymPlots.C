@@ -60,6 +60,10 @@ double calcScaling(TString energy, TString hel, float lumi){
   return scale;
 }
 
+
+//---------------------------------------------------------------------
+// Helper functions for printing strings
+//---------------------------------------------------------------------
 Double_t ALU_Func(Double_t *x, Double_t *par){
   Float_t xx = x[0];
   Float_t A = par[0];
@@ -71,9 +75,79 @@ Double_t ALU_Func(Double_t *x, Double_t *par){
   return num/den;
 }
 
+//---------------------------------------------------------------------
+// Helper functions for printing strings
+//---------------------------------------------------------------------
+
+// 1. Decompose a double into scientific notation (mantissa, exponent)
+void frexp10(double x, double &mantissa, int &exp10){
+  if(x == 0.){
+    mantissa = 0.;
+    exp10 = 0;
+    return;
+  }
+  
+  exp10 = static_cast<int>(std::floor(std::log10(std::fabs(x))));
+  mantissa = x / std::pow(10., exp10);
+}
+
+// 2. Print (a +/- b) such that both terms have the same exponent
+TString combineScientific(double val, double err){
+  double val_m, err_m;
+  int val_e, err_e;
+  
+  // Decompose value and error
+  frexp10(val, val_m, val_e);
+  frexp10(err, err_m, err_e);
+  
+  // Use exponent of value as the common exponent
+  int exp_common = val_e;
+  
+  // Rescale error to common exponent
+  double scaled_val = val_m;
+  double scaled_err = err_m * std::pow(10., err_e-exp_common);
+  
+  double rounded_val = std::round(scaled_val * 100.)/100.;
+  double rounded_err = std::round(scaled_err * 100.)/100.;
+
+  TString outstring = Form("(%.2f #pm %.2f)x10^{%i}",scaled_val,scaled_err,exp_common);
+  
+  return outstring;
+}
+
+
+//---------------------------------------------------------------------
+// Function to calculate y from Q2 and x
+//---------------------------------------------------------------------
+double calcY(double Q2, double x, double Ee, double Ep){
+  double s = 4*Ee*Ep;
+  double den = s*x;
+  
+  return Q2/den;
+}
+
+//---------------------------------------------------------------------
+// Function to calculate Q2 from x and y
+//---------------------------------------------------------------------
+double calcQ2(double x, double y, double Ee, double Ep){
+  double s = 4*Ee*Ep;
+  
+  return s*x*y;
+}
+
+//---------------------------------------------------------------------
+// Function to calculate x from Q2 and y
+//---------------------------------------------------------------------
+double calcX(double Q2, double y, double Ee, double Ep){
+  double s = 4*Ee*Ep;
+  double den = s*y;
+  
+  return Q2/den;
+}
+
 const Color_t ROOTColours[10]{
   kP10Blue, kP10Yellow, kP10Red, kP10Gray, kP10Violet, kP10Brown, kP10Orange, kP10Green, kP10Ash, kP10Cyan
-    };
+};
 
 //---------------------------------------------------------------------
 // MAIN
@@ -212,7 +286,9 @@ void DVCSAsymPlots(TString campaign = "26.07.1", TString energy = "9x130", TStri
   cout<<"]"<<endl;
   cout<<"---------------------------------------------------------------------------------------------------"<<endl;
 
-
+  // Arrays for holding Q2/xB/t for plotting later
+  vector<float> vec_q2, vec_xB, vec_t;
+  
   for(int q=0; q<binning.nQ2(); q++){
 
     //----------------------------------------------------------
@@ -233,10 +309,12 @@ void DVCSAsymPlots(TString campaign = "26.07.1", TString energy = "9x130", TStri
     tePICLabel_ALU->Draw();
     
     // Create legend
-    TLegend* leg_ALU = new TLegend(0.15,0.15,0.66,0.33);
+    TLegend* leg_ALU = new TLegend(0.15,0.15,0.87,0.43);
     leg_ALU->SetLineWidth(0);
     leg_ALU->SetFillStyle(0);
     leg_ALU->SetHeader(Form("%.2f < Q^{2} < %.2f GeV^{2}",binning.q2Low(q), binning.q2High(q)));
+    leg_ALU->SetNColumns(2);
+    leg_ALU->AddEntry((TObject*)0,"","");
     leg_ALU->AddEntry((TObject*)0,"","");
     //----------------------------------------------------------
     
@@ -550,7 +628,11 @@ void DVCSAsymPlots(TString campaign = "26.07.1", TString energy = "9x130", TStri
 	  h_TRec_Tot->Add((TH1D*)fInPM->Get(Form("trec_%s[%d][%d][%d]",preg,q,x,t)));
 	  h_TRec_Tot->Add((TH1D*)fInPP->Get(Form("trec_%s[%d][%d][%d]",preg,q,x,t)));
 	  float trecmean = h_TRec_Tot->GetMean();
-	  
+
+	  vec_q2.push_back(q2mean);
+	  vec_xB.push_back(xbmean);
+	  vec_t.push_back(tmean);
+	     
 	  if(region == DVCSBinning::kB0) cout<<"\nHigh-t: ["<<q<<"]["<<x<<"]["<<t<<"] = ["<<q2mean<<"]["<<xbmean<<"]["<<tmean<<"] (accepted) \n\t\t["
 					     <<q2recmean<<"]["<<xbrecmean<<"]["<<trecmean<<"] (reconstructed)"<<endl;
 	  else cout<<"\nLow-t: ["<<q<<"]["<<x<<"]["<<t<<"] = ["<<q2mean<<"]["<<xbmean<<"]["<<tmean<<"] (accepted) \n\t\t["
@@ -718,7 +800,7 @@ void DVCSAsymPlots(TString campaign = "26.07.1", TString energy = "9x130", TStri
 	  gr->SetMarkerSize(1.5);
 	  gr->Draw("P same");
 
-	  leg_ALU->AddEntry(gr,Form("<x_{B}> = %.4g",xbmean_plot),"lp");
+	  leg_ALU->AddEntry(gr,Form("<x_{B}> = %.2e",xbmean_plot),"lp");
 	}
 	
       } // rof (xB bins)          
@@ -734,6 +816,103 @@ void DVCSAsymPlots(TString campaign = "26.07.1", TString energy = "9x130", TStri
     
   } // rof (Q2 bins)
 
+
+  //----------------------------------------------------------------
+  // Create and plot x:Q2, x:|t|/Q2
+  //----------------------------------------------------------------
+
+  // Turn vectors into arrays
+  const int npoints = vec_t.size();
+  float minq2{1}, minx{1};
+  float maxq2{0}, maxx{0};
+  float allq2[npoints], allx[npoints], alltdivq2[npoints];
+  for(int i{0}; i<npoints; i++){
+    allq2[i] = vec_q2[i];
+    allx[i] = vec_xB[i];
+    alltdivq2[i] = vec_t[i]/vec_q2[i];
+
+    if(vec_q2[i] < minq2 && vec_q2[i] > 0) minq2 = vec_q2[i];
+    if(vec_q2[i] > maxq2) maxq2 = vec_q2[i];
+    if(vec_xB[i] < minx && vec_xB[i] > 0) minx = vec_xB[i];
+    if(vec_xB[i] > maxx) maxx = vec_xB[i];
+  }
+
+  // Create histograms for axes
+  TH2D* hAxes_xq2 = new TH2D("axes_xq2","",1,1e-4,1e-1,1,0.9*minq2,1.5*maxq2);
+  hAxes_xq2->SetTitle("");
+  hAxes_xq2->GetXaxis()->SetTitle("x_{B}");
+  hAxes_xq2->GetXaxis()->SetTitleOffset(1.2);
+  hAxes_xq2->GetYaxis()->SetTitle("Q^{2} [GeV^{2}]");
+
+  TH2D* hAxes_xtoverq2 = new TH2D("axes_xtoverq2","",1,1e-4,1e-1,1,1e-3,3);
+  hAxes_xtoverq2->SetTitle("");
+  hAxes_xtoverq2->GetXaxis()->SetTitle("x_{B}");
+  hAxes_xtoverq2->GetXaxis()->SetTitleOffset(1.2);
+  hAxes_xtoverq2->GetYaxis()->SetTitle("|t|/Q^{2}");
+  hAxes_xtoverq2->GetYaxis()->SetTitleOffset(1.);
+
+  // Create canvases and plot for axes
+  // 1) x vs Q2
+  TCanvas* c_xq2 = new TCanvas("xvq2","",800,800);
+  c_xq2->cd();
+  gPad->SetLogx();
+  gPad->SetLogy();
+  hAxes_xq2->Draw("");
+  TGraph* g_xvq2 = new TGraph(npoints,allx,allq2);
+  g_xvq2->SetMarkerStyle(20);
+  g_xvq2->SetMarkerColor(kGray+2);
+  g_xvq2->SetMarkerSize(1.5);
+  g_xvq2->Draw("P same");
+  // Add lines for y-limits (0.01, 0.9)
+  TLine* l_ylo = new TLine(calcX(hAxes_xq2->GetYaxis()->GetXmin(), 0.01, fEBeam, fPBeam),hAxes_xq2->GetYaxis()->GetXmin(),hAxes_xq2->GetXaxis()->GetXmax(),calcQ2(hAxes_xq2->GetXaxis()->GetXmax(), 0.01, fEBeam, fPBeam));
+  l_ylo->SetLineWidth(2);
+  l_ylo->SetLineColor(kP6Blue);
+  l_ylo->Draw("same");
+  TLine* l_yhi = new TLine(calcX(hAxes_xq2->GetYaxis()->GetXmin(), 0.9, fEBeam, fPBeam),hAxes_xq2->GetYaxis()->GetXmin(),calcX(hAxes_xq2->GetYaxis()->GetXmax(), 0.9, fEBeam, fPBeam),hAxes_xq2->GetYaxis()->GetXmax());
+  l_yhi->SetLineWidth(2);
+  l_yhi->SetLineColor(kP6Red);
+  l_yhi->Draw("same");
+  // Add text label
+  TLatex* tePICLabel_binplot = new TLatex(0.13, 0.83, 
+					  Form("#splitline{ePIC #bf{Performance}}{#bf{%s, %s GeV}}", campaign.Data(), energy.Data()));
+  tePICLabel_binplot->SetNDC();
+  tePICLabel_binplot->SetTextSize(0.04);
+  tePICLabel_binplot->Draw("same");
+  // Add legend
+  TLegend* leg_xq2 = new TLegend(0.14,0.6,0.43,0.76);
+  leg_xq2->SetLineWidth(0);
+  leg_xq2->SetFillStyle(0);
+  leg_xq2->AddEntry(g_xvq2,"Kinematic bins","p");
+  leg_xq2->AddEntry(l_ylo,"y = 0.01","l");
+  leg_xq2->AddEntry(l_yhi,"y = 0.9","l");
+  leg_xq2->Draw();
+  // Save
+  c_xq2->Print(Form("../figs/DVCS_binnedxq2_%s.png",energy.Data()));
+  //c_xq2->Close();
+
+  // 1) x vs Q2
+  TCanvas* c_xtoverq2 = new TCanvas("xvtoverq2","",800,800);
+  c_xtoverq2->cd();
+  gPad->SetLogx();
+  gPad->SetLogy();
+  hAxes_xtoverq2->Draw("");
+  TGraph* g_xvtoverq2 = new TGraph(npoints,allx,alltdivq2);
+  g_xvtoverq2->SetMarkerStyle(20);
+  g_xvtoverq2->SetMarkerColor(kGray+2);
+  g_xvtoverq2->SetMarkerSize(1.5);
+  g_xvtoverq2->Draw("P same");
+  // Add text label
+  tePICLabel_binplot->Draw("same");
+  // Add legend
+  TLegend* leg_xtoverq2 = new TLegend(0.11,0.12,0.48,0.21);
+  leg_xtoverq2->SetLineWidth(0);
+  leg_xtoverq2->SetFillStyle(0);
+  leg_xtoverq2->AddEntry(g_xvq2,"Kinematic bins","p");
+  leg_xtoverq2->Draw();
+  // Save
+  c_xtoverq2->Print(Form("../figs/DVCS_binnedxtoverq2_%s.png",energy.Data()));
+  c_xtoverq2->Close();
+	    
   //std::cout<<"...Cleaning up files..."<<std::endl;
   TString filePlots = "../figs/DVCSAsymPlots_" + campaign + "_" + energy + "_" + haddir + ".pdf";
   //std::cout<<"Moving plots to "<<filePlots<<std::endl;
