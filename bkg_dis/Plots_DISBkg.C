@@ -394,7 +394,7 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   lt_DISall->AddEntry(h_tDISHQ2_B0Rec,"Raw reco. DIS - 10 < Q^{2} < 100 GeV^{2}","lp");
   lt_DISall->Draw();
   // Save figure
-  if(kSAVE) ct_DISall->SaveAs("../figs/DISComp_" + energy +"_t_Q2hi.png");
+  if(kSAVE) ct_DISall->SaveAs("../figs/DISComp_" + energy +"_t_Q2all.png");
   
 
   // CANVAS - eXBE calculation
