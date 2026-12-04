@@ -678,7 +678,7 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   h_CoplanB0_DISLQ2->SetLineColor(kP6Yellow);
   h_CoplanB0_DISLQ2->SetLineWidth(2);
   h_CoplanB0_DISLQ2->SetFillColor(kP6Yellow);
-  h_CoplanB0_DISLQ2->SetFillStyle(3001);
+  h_CoplanB0_DISLQ2->SetFillStyle(3002);
   h_CoplanB0_DISHQ2->SetLineColor(kP6Red);
   h_CoplanB0_DISHQ2->SetLineWidth(2);
   h_CoplanB0_DISHQ2->SetFillColor(kP6Red);
@@ -811,7 +811,7 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   ct_DISeg->Close();
   ct_Ratio->Close();
   cpTmiss->Close();
-  //cCoplanB0->Close();
+  cCoplanB0->Close();
   cCoplanRP->Close();
     
   return;
