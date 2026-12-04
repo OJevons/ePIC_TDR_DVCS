@@ -529,6 +529,9 @@ void ePIC_DVCS_TASK::doAnalysis(){
   TH2D* h_PctResQ2_ES = new TH2D("q2_pctres_es",";Q^{2} [GeV^{2}];#DeltaQ^{2}/Q^{2}", 220, 0., 110., 200, -1., 1.);
   TH2D* h_PctResxB_ES = new TH2D("xb_pctres_es",";x_{B};#Deltax_{B}/x_{B}", 1e4, 0., 1., 1000, -5., 5.);
   TH2D* h_PctResy_ES  = new TH2D("y_pctres_es" ,";y;#Deltay/y", 100, 0.,  1., 200, -1., 1.);
+  TH2D* h_PctResQ2_SG = new TH2D("q2_pctres_sg",";Q^{2} [GeV^{2}];#DeltaQ^{2}/Q^{2}", 220, 0., 110., 200, -1., 1.);
+  TH2D* h_PctResxB_SG = new TH2D("xb_pctres_sg",";x_{B};#Deltax_{B}/x_{B}", 1e4, 0., 1., 1000, -5., 5.);
+  TH2D* h_PctResy_SG  = new TH2D("y_pctres_sg" ,";y;#Deltay/y", 100, 0.,  1., 200, -1., 1.);
   
   // 6) Cut variables
   // 6a) Proton track theta
@@ -1290,7 +1293,14 @@ void ePIC_DVCS_TASK::doAnalysis(){
 	Float_t q2_rec_es = calcQ2_ESigma(beame4, scate4_rec[0]);
 	Float_t xb_rec_es = calcX_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
 	Float_t y_rec_es = calcY_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
-      
+
+	Float_t q2_mc_sg = calcQ2_Sigma(beame4, hfs_gen);
+	Float_t xb_mc_sg = calcX_Sigma(beame4, beamp4, scate4_aso[0], hfs_gen);
+	Float_t y_mc_sg = calcY_Sigma(scate4_aso[0], hfs_gen);
+	Float_t q2_rec_sg = calcQ2_Sigma(beame4, hfs_rec);
+	Float_t xb_rec_sg = calcX_Sigma(beame4, beamp4, scate4_rec[0], hfs_rec);
+	Float_t y_rec_sg = calcY_Sigma(scate4_rec[0], hfs_rec);
+		
 	h_PctResQ2_JB->Fill(q2_mc_jb, (q2_rec_jb-q2_mc_jb)/q2_mc_jb);
 	h_PctResxB_JB->Fill(xb_mc_jb, (xb_rec_jb-xb_mc_jb)/xb_mc_jb);
 	h_PctResy_JB->Fill(y_mc_jb, (y_rec_jb-y_mc_jb)/y_mc_jb);
@@ -1300,6 +1310,9 @@ void ePIC_DVCS_TASK::doAnalysis(){
 	h_PctResQ2_ES->Fill(q2_mc_es, (q2_rec_es-q2_mc_es)/q2_mc_es);
 	h_PctResxB_ES->Fill(xb_mc_es, (xb_rec_es-xb_mc_es)/xb_mc_es);
 	h_PctResy_ES->Fill(y_mc_es, (y_rec_es-y_mc_es)/y_mc_es);
+	h_PctResQ2_SG->Fill(q2_mc_sg, (q2_rec_sg-q2_mc_sg)/q2_mc_sg);
+	h_PctResxB_SG->Fill(xb_mc_sg, (xb_rec_sg-xb_mc_sg)/xb_mc_sg);
+	h_PctResy_SG->Fill(y_mc_sg, (y_rec_sg-y_mc_sg)/y_mc_sg);
       }
       
       //cout<<"[DEBUG] TPhi and differential histos. (B0 proton) filled"<<endl;
@@ -1395,6 +1408,13 @@ void ePIC_DVCS_TASK::doAnalysis(){
         Float_t q2_rec_es = calcQ2_ESigma(beame4, scate4_rec[0]);
         Float_t xb_rec_es = calcX_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
         Float_t y_rec_es = calcY_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
+
+	Float_t q2_mc_sg = calcQ2_Sigma(beame4, hfs_gen);
+	Float_t xb_mc_sg = calcX_Sigma(beame4, beamp4, scate4_aso[0], hfs_gen);
+	Float_t y_mc_sg = calcY_Sigma(scate4_aso[0], hfs_gen);
+	Float_t q2_rec_sg = calcQ2_Sigma(beame4, hfs_rec);
+	Float_t xb_rec_sg = calcX_Sigma(beame4, beamp4, scate4_rec[0], hfs_rec);
+	Float_t y_rec_sg = calcY_Sigma(scate4_rec[0], hfs_rec);
 	
 	h_PctResQ2_JB->Fill(q2_mc_jb, (q2_rec_jb-q2_mc_jb)/q2_mc_jb);
 	h_PctResxB_JB->Fill(xb_mc_jb, (xb_rec_jb-xb_mc_jb)/xb_mc_jb);
@@ -1405,6 +1425,9 @@ void ePIC_DVCS_TASK::doAnalysis(){
 	h_PctResQ2_ES->Fill(q2_mc_es, (q2_rec_es-q2_mc_es)/q2_mc_es);
 	h_PctResxB_ES->Fill(xb_mc_es, (xb_rec_es-xb_mc_es)/xb_mc_es);
 	h_PctResy_ES->Fill(y_mc_es, (y_rec_es-y_mc_es)/y_mc_es);
+	h_PctResQ2_SG->Fill(q2_mc_sg, (q2_rec_sg-q2_mc_sg)/q2_mc_sg);
+	h_PctResxB_SG->Fill(xb_mc_sg, (xb_rec_sg-xb_mc_sg)/xb_mc_sg);
+	h_PctResy_SG->Fill(y_mc_sg, (y_rec_sg-y_mc_sg)/y_mc_sg);
       }
       
       //cout<<"[DEBUG] TPhi and differential histos. (RP proton) filled"<<endl;
@@ -1842,6 +1865,9 @@ void ePIC_DVCS_TASK::doAnalysis(){
   h_PctResQ2_ES->Write();
   h_PctResxB_ES->Write();
   h_PctResy_ES->Write();
+  h_PctResQ2_SG->Write();
+  h_PctResxB_SG->Write();
+  h_PctResy_SG->Write();
   // Cross-variable coverages
   h_2D_xVQ2_MC->Write();
   h_2D_xVQ2_RP->Write();
