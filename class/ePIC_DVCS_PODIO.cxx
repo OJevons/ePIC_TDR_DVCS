@@ -1294,10 +1294,10 @@ void ePIC_DVCS_TASK::doAnalysis(){
 	Float_t xb_rec_es = calcX_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
 	Float_t y_rec_es = calcY_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
 
-	Float_t q2_mc_sg = calcQ2_Sigma(beame4, hfs_gen);
+	Float_t q2_mc_sg = calcQ2_Sigma(scate4_aso[0], hfs_gen);
 	Float_t xb_mc_sg = calcX_Sigma(beame4, beamp4, scate4_aso[0], hfs_gen);
 	Float_t y_mc_sg = calcY_Sigma(scate4_aso[0], hfs_gen);
-	Float_t q2_rec_sg = calcQ2_Sigma(beame4, hfs_rec);
+	Float_t q2_rec_sg = calcQ2_Sigma(scate4_rec[0], hfs_rec);
 	Float_t xb_rec_sg = calcX_Sigma(beame4, beamp4, scate4_rec[0], hfs_rec);
 	Float_t y_rec_sg = calcY_Sigma(scate4_rec[0], hfs_rec);
 		
@@ -1409,10 +1409,10 @@ void ePIC_DVCS_TASK::doAnalysis(){
         Float_t xb_rec_es = calcX_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
         Float_t y_rec_es = calcY_ESigma(beame4, beamp4, scate4_rec[0], hfs_rec);
 
-	Float_t q2_mc_sg = calcQ2_Sigma(beame4, hfs_gen);
+	Float_t q2_mc_sg = calcQ2_Sigma(scate4_aso[0], hfs_gen);
 	Float_t xb_mc_sg = calcX_Sigma(beame4, beamp4, scate4_aso[0], hfs_gen);
 	Float_t y_mc_sg = calcY_Sigma(scate4_aso[0], hfs_gen);
-	Float_t q2_rec_sg = calcQ2_Sigma(beame4, hfs_rec);
+	Float_t q2_rec_sg = calcQ2_Sigma(scate4_rec[0], hfs_rec);
 	Float_t xb_rec_sg = calcX_Sigma(beame4, beamp4, scate4_rec[0], hfs_rec);
 	Float_t y_rec_sg = calcY_Sigma(scate4_rec[0], hfs_rec);
 	
