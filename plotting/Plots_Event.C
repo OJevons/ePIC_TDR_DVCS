@@ -249,6 +249,9 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   TH2D* h_Q2_Res_ES = (TH2D*)fIn->Get("q2_pctres_es");
   TH2D* h_xB_Res_ES = (TH2D*)fIn->Get("xb_pctres_es");
   TH2D* h_y_Res_ES = (TH2D*)fIn->Get("y_pctres_es");
+  TH2D* h_Q2_Res_SG = (TH2D*)fIn->Get("q2_pctres_sg");
+  TH2D* h_xB_Res_SG = (TH2D*)fIn->Get("xb_pctres_sg");
+  TH2D* h_y_Res_SG = (TH2D*)fIn->Get("y_pctres_sg");
   
   // 4) Exclusive, t - distribution, efficiency, resolution
   TH1D* h_t_MC    = (TH1D*)fIn->Get("t_truth");
@@ -453,6 +456,8 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hQ2Res1D_DA->Scale(1./hQ2Res1D_DA->GetEntries());
   TH1D* hQ2Res1D_ES = h_Q2_Res_ES->ProjectionY();
   hQ2Res1D_ES->Scale(1./hQ2Res1D_ES->GetEntries());
+  TH1D* hQ2Res1D_SG = h_Q2_Res_SG->ProjectionY();
+  hQ2Res1D_SG->Scale(1./hQ2Res1D_SG->GetEntries());
   
   TCanvas* cQ2_CompRes = new TCanvas("cq2_compres","",1000,1000);
   // Markers and lines
@@ -468,6 +473,9 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hQ2Res1D_ES->SetLineColor(kP6Grape);
   hQ2Res1D_ES->SetFillColor(kP6Grape);
   hQ2Res1D_ES->SetFillStyle(3001);
+  hQ2Res1D_SG->SetLineColor(kP6Gray);
+  hQ2Res1D_SG->SetFillColor(kP6Gray);
+  hQ2Res1D_SG->SetFillStyle(3001);
   // Axes
   hQ2Res1D_EL->SetTitle("");
   hQ2Res1D_EL->GetXaxis()->SetTitle("#DeltaQ^{2}/Q^{2}");
@@ -475,13 +483,14 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hQ2Res1D_EL->GetYaxis()->SetTitleOffset(1.25);
   hQ2Res1D_EL->GetYaxis()->SetLabelSize(0.04);
   float q2_compmax{0};
-  for(TH1D* h : {hQ2Res1D_EL,hQ2Res1D_JB,hQ2Res1D_DA,hQ2Res1D_ES}){ if(h->GetMaximum() > q2_compmax) q2_compmax = h->GetMaximum(); }
+  for(TH1D* h : {hQ2Res1D_EL,hQ2Res1D_JB,hQ2Res1D_DA,hQ2Res1D_ES,hQ2Res1D_SG}){ if(h->GetMaximum() > q2_compmax) q2_compmax = h->GetMaximum(); }
   hQ2Res1D_EL->SetMaximum(1.25*q2_compmax);
   // Draw
   hQ2Res1D_EL->Draw("hist");
   hQ2Res1D_JB->Draw("hist same");
   hQ2Res1D_DA->Draw("hist same");
   hQ2Res1D_ES->Draw("hist same");
+  hQ2Res1D_SG->Draw("hist same");
   // Add text
   TLatex* tePICLabel_comp = new TLatex(0.16, 0.89, 
 				  Form("#splitline{#bf{ePIC} Performance %s, %s GeV}{ep #rightarrow e'p'#gamma, L_{proj} = %.1f fb^{-1}}", campaign.Data(), energy.Data(), EIClumi/1e15));
@@ -489,13 +498,14 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   tePICLabel_comp->SetTextSize(0.037);
   tePICLabel_comp->Draw("same");
   // Legend
-  TLegend* lQ2Comp = new TLegend(0.57, 0.68, 0.93, 0.84);
+  TLegend* lQ2Comp = new TLegend(0.57, 0.62, 0.93, 0.84);
   lQ2Comp->SetLineWidth(0);
   lQ2Comp->SetFillStyle(0);
   lQ2Comp->AddEntry(hQ2Res1D_EL, "Electron", "lf");
   lQ2Comp->AddEntry(hQ2Res1D_JB, "Jaquet-Blondel", "lf");
   lQ2Comp->AddEntry(hQ2Res1D_DA, "Double angle", "lf");
   lQ2Comp->AddEntry(hQ2Res1D_ES, "e#Sigma", "lf");
+  lQ2Comp->AddEntry(hQ2Res1D_SG, "#Sigma", "lf");
   lQ2Comp->Draw();
   // Save figure
   if(kSAVE) cQ2_CompRes->SaveAs(sFigsPath + "TDR_" + energy +"_Q2_CompRes.png");
@@ -605,6 +615,8 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hxBRes1D_DA->Scale(1./hxBRes1D_DA->GetEntries());
   TH1D* hxBRes1D_ES = h_xB_Res_ES->ProjectionY();
   hxBRes1D_ES->Scale(1./hxBRes1D_ES->GetEntries());
+  TH1D* hxBRes1D_SG = h_xB_Res_SG->ProjectionY();
+  hxBRes1D_SG->Scale(1./hxBRes1D_SG->GetEntries());
   
   TCanvas* cxB_CompRes = new TCanvas("cxb_compres","",1000,1000);
   // Markers and lines
@@ -620,6 +632,9 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hxBRes1D_ES->SetLineColor(kP6Grape);
   hxBRes1D_ES->SetFillColor(kP6Grape);
   hxBRes1D_ES->SetFillStyle(3001);
+  hxBRes1D_SG->SetLineColor(kP6Gray);
+  hxBRes1D_SG->SetFillColor(kP6Gray);
+  hxBRes1D_SG->SetFillStyle(3001);
   // Axes
   hxBRes1D_EL->SetTitle("");
   hxBRes1D_EL->GetXaxis()->SetTitle("#Deltax_{B}/x_{B}");
@@ -629,23 +644,25 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hxBRes1D_EL->GetYaxis()->SetLabelSize(0.04);
   hxBRes1D_EL->GetYaxis()->SetNdivisions(505);
   float xb_compmax{0};
-  for(TH1D* h : {hxBRes1D_EL,hxBRes1D_JB,hxBRes1D_DA,hxBRes1D_ES}){ if(h->GetMaximum() > xb_compmax) xb_compmax = h->GetMaximum(); }
+  for(TH1D* h : {hxBRes1D_EL,hxBRes1D_JB,hxBRes1D_DA,hxBRes1D_ES,hxBRes1D_SG}){ if(h->GetMaximum() > xb_compmax) xb_compmax = h->GetMaximum(); }
   hxBRes1D_EL->SetMaximum(1.25*xb_compmax);
   // Draw
   hxBRes1D_EL->Draw("hist");
   hxBRes1D_JB->Draw("hist same");
   hxBRes1D_DA->Draw("hist same");
   hxBRes1D_ES->Draw("hist same");
+  hxBRes1D_SG->Draw("hist same");
   // Add text
   tePICLabel_comp->Draw("same");
   // Legend
-  TLegend* lxBComp = new TLegend(0.57, 0.68, 0.93, 0.84);
+  TLegend* lxBComp = new TLegend(0.57, 0.62, 0.93, 0.84);
   lxBComp->SetLineWidth(0);
   lxBComp->SetFillStyle(0);
   lxBComp->AddEntry(hxBRes1D_EL, "Electron", "lf");
   lxBComp->AddEntry(hxBRes1D_JB, "Jaquet-Blondel", "lf");
   lxBComp->AddEntry(hxBRes1D_DA, "Double angle", "lf");
   lxBComp->AddEntry(hxBRes1D_ES, "e#Sigma", "lf");
+  lxBComp->AddEntry(hxBRes1D_SG, "#Sigma", "lf");
   lxBComp->Draw();
   // Save figure
   if(kSAVE) cxB_CompRes->SaveAs(sFigsPath + "TDR_" + energy +"_xB_CompRes.png");
@@ -747,6 +764,8 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hyRes1D_DA->Scale(1./hyRes1D_DA->GetEntries());
   TH1D* hyRes1D_ES = h_y_Res_ES->ProjectionY();
   hyRes1D_ES->Scale(1./hyRes1D_ES->GetEntries());
+  TH1D* hyRes1D_SG = h_y_Res_SG->ProjectionY();
+  hyRes1D_SG->Scale(1./hyRes1D_SG->GetEntries());
   
   TCanvas* cy_CompRes = new TCanvas("cy_compres","",1000,1000);
   // Markers and lines
@@ -762,6 +781,9 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hyRes1D_ES->SetLineColor(kP6Grape);
   hyRes1D_ES->SetFillColor(kP6Grape);
   hyRes1D_ES->SetFillStyle(3001);
+  hyRes1D_SG->SetLineColor(kP6Gray);
+  hyRes1D_SG->SetFillColor(kP6Gray);
+  hyRes1D_SG->SetFillStyle(3001);
   // Axes
   hyRes1D_EL->SetTitle("");
   hyRes1D_EL->GetXaxis()->SetTitle("#Deltay/y");
@@ -771,23 +793,25 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   hyRes1D_EL->GetYaxis()->SetLabelSize(0.04);
   hyRes1D_EL->GetYaxis()->SetNdivisions(505);
   float y_compmax{0};
-  for(TH1D* h : {hyRes1D_EL,hyRes1D_JB,hyRes1D_DA,hyRes1D_ES}){ if(h->GetMaximum() > y_compmax) y_compmax = h->GetMaximum(); }
+  for(TH1D* h : {hyRes1D_EL,hyRes1D_JB,hyRes1D_DA,hyRes1D_ES,hyRes1D_SG}){ if(h->GetMaximum() > y_compmax) y_compmax = h->GetMaximum(); }
   hyRes1D_EL->SetMaximum(1.25*y_compmax);
   // Draw
   hyRes1D_EL->Draw("hist");
   hyRes1D_JB->Draw("hist same");
   hyRes1D_DA->Draw("hist same");
   hyRes1D_ES->Draw("hist same");
+  hyRes1D_SG->Draw("hist same");
   // Add text
   tePICLabel_comp->Draw("same");
   // Legend
-  TLegend* lyComp = new TLegend(0.57, 0.68, 0.93, 0.84);
+  TLegend* lyComp = new TLegend(0.57, 0.62, 0.93, 0.84);
   lyComp->SetLineWidth(0);
   lyComp->SetFillStyle(0);
   lyComp->AddEntry(hyRes1D_EL, "Electron", "lf");
   lyComp->AddEntry(hyRes1D_JB, "Jaquet-Blondel", "lf");
   lyComp->AddEntry(hyRes1D_DA, "Double angle", "lf");
   lyComp->AddEntry(hyRes1D_ES, "e#Sigma", "lf");
+  lyComp->AddEntry(hyRes1D_SG, "#Sigma", "lf");
   lyComp->Draw();
   // Save figure
   if(kSAVE) cy_CompRes->SaveAs(sFigsPath + "TDR_" + energy +"_y_CompRes.png");
@@ -1125,8 +1149,7 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
   if(kSAVE) cxBvt->SaveAs(sFigsPath + "TDR_" + energy +"_xBvt_Rec.png");
   cxBvt->Close();
 
-
-
+  
   // PRINT TO SCREEN - effect of cuts
   cout<<"\n\nEFFECT OF CUTS:"<<endl;
   TH1D* PassCuts = (TH1D*)fIn->Get("passcuts_rec");
@@ -1139,6 +1162,222 @@ void Plots_Event(TString campaign = "26.07.1", TString energy = "9x130", TString
     
     cout<<"["<<label<<"]\t\t => "<<n<<"/"<<tot<<" = "<<100*(float)n/tot<<" \%"<<endl;
   }
+
+
+  // Resolutions: Q2, binned
+  float q2edges[5]{1., 2., 5., 10., 100.};
+  int nq2slices = sizeof(q2edges)/sizeof(q2edges[0])-1;
+  Float_t q2_avg[4];
+  Float_t q2_avgerr[4];
+
+  Float_t q2_rms_el[4];
+  Float_t q2_rmserr_el[4];
+  Float_t q2_rms_jb[4];
+  Float_t q2_rmserr_jb[4];
+  Float_t q2_rms_da[4];
+  Float_t q2_rmserr_da[4];
+  Float_t q2_rms_es[4];
+  Float_t q2_rmserr_es[4];
+  Float_t q2_rms_sg[4];
+  Float_t q2_rmserr_sg[4];
+  
+  for(int i{0}; i < nq2slices; i++){
+    TH1D* temp_el = (TH1D*)h_Q2_Res->ProjectionY("temp_el",h_Q2_Res->ProjectionX()->FindBin(q2edges[i]),h_Q2_Res->ProjectionX()->FindBin(q2edges[i+1]));
+    q2_rms_el[i] = temp_el->GetRMS();
+    q2_rmserr_el[i] = temp_el->GetRMSError();
+
+    TH1D* temp_jb = (TH1D*)h_Q2_Res_JB->ProjectionY("temp_jb",h_Q2_Res_JB->ProjectionX()->FindBin(q2edges[i]),h_Q2_Res_JB->ProjectionX()->FindBin(q2edges[i+1]));
+    q2_rms_jb[i] = temp_jb->GetRMS();
+    q2_rmserr_jb[i] = temp_jb->GetRMSError();
+    
+    TH1D* temp_da = (TH1D*)h_Q2_Res_DA->ProjectionY("temp_da",h_Q2_Res_DA->ProjectionX()->FindBin(q2edges[i]),h_Q2_Res_DA->ProjectionX()->FindBin(q2edges[i+1]));
+    q2_rms_da[i] = temp_da->GetRMS();
+    q2_rmserr_da[i] = temp_da->GetRMSError();
+    
+    TH1D* temp_es = (TH1D*)h_Q2_Res_ES->ProjectionY("temp_es",h_Q2_Res_ES->ProjectionX()->FindBin(q2edges[i]),h_Q2_Res_ES->ProjectionX()->FindBin(q2edges[i+1]));
+    q2_rms_es[i] = temp_es->GetRMS();
+    q2_rmserr_es[i] = temp_es->GetRMSError();
+
+    TH1D* temp_sg = (TH1D*)h_Q2_Res_SG->ProjectionY("temp_sg",h_Q2_Res_SG->ProjectionX()->FindBin(q2edges[i]),h_Q2_Res_SG->ProjectionX()->FindBin(q2edges[i+1]));
+    q2_rms_sg[i] = temp_sg->GetRMS();
+    q2_rmserr_sg[i] = temp_sg->GetRMSError();
+    
+    h_Q2_Res->GetXaxis()->SetRange(h_Q2_Res->GetXaxis()->FindBin(q2edges[i]),h_Q2_Res->GetXaxis()->FindBin(q2edges[i+1]));
+    q2_avg[i] = h_Q2_Res->GetMean();
+    q2_avgerr[i] = 0;
+  }
+  
+  TGraphErrors* ge_Q2SliceRes_EL = new TGraphErrors(nq2slices,q2_avg,q2_rms_el,q2_avgerr,q2_rmserr_el);
+  ge_Q2SliceRes_EL->SetMarkerColor(kP6Blue);
+  ge_Q2SliceRes_EL->SetMarkerStyle(20);
+  ge_Q2SliceRes_EL->SetMarkerSize(1.5);
+  ge_Q2SliceRes_EL->SetLineColor(kP6Blue);
+  ge_Q2SliceRes_EL->SetLineWidth(2);
+  TGraphErrors* ge_Q2SliceRes_JB = new TGraphErrors(nq2slices,q2_avg,q2_rms_jb,q2_avgerr,q2_rmserr_jb);
+  ge_Q2SliceRes_JB->SetMarkerColor(kP6Yellow);
+  ge_Q2SliceRes_JB->SetMarkerStyle(21);
+  ge_Q2SliceRes_JB->SetMarkerSize(1.5);
+  ge_Q2SliceRes_JB->SetLineColor(kP6Yellow);
+  ge_Q2SliceRes_JB->SetLineWidth(2);
+  TGraphErrors* ge_Q2SliceRes_DA = new TGraphErrors(nq2slices,q2_avg,q2_rms_da,q2_avgerr,q2_rmserr_da);
+  ge_Q2SliceRes_DA->SetMarkerColor(kP6Red);
+  ge_Q2SliceRes_DA->SetMarkerStyle(33);
+  ge_Q2SliceRes_DA->SetMarkerSize(1.5);
+  ge_Q2SliceRes_DA->SetLineColor(kP6Red);
+  ge_Q2SliceRes_DA->SetLineWidth(2);
+  TGraphErrors* ge_Q2SliceRes_ES = new TGraphErrors(nq2slices,q2_avg,q2_rms_es,q2_avgerr,q2_rmserr_es);
+  ge_Q2SliceRes_ES->SetMarkerColor(kP6Grape);
+  ge_Q2SliceRes_ES->SetMarkerStyle(34);
+  ge_Q2SliceRes_ES->SetMarkerSize(1.5);
+  ge_Q2SliceRes_ES->SetLineColor(kP6Grape);
+  ge_Q2SliceRes_ES->SetLineWidth(2);
+  TGraphErrors* ge_Q2SliceRes_SG = new TGraphErrors(nq2slices,q2_avg,q2_rms_sg,q2_avgerr,q2_rmserr_sg);
+  ge_Q2SliceRes_SG->SetMarkerColor(kP6Gray);
+  ge_Q2SliceRes_SG->SetMarkerStyle(47);
+  ge_Q2SliceRes_SG->SetMarkerSize(1.5);
+  ge_Q2SliceRes_SG->SetLineColor(kP6Gray);
+  ge_Q2SliceRes_SG->SetLineWidth(2);
+
+  TCanvas* c_Q2slice = new TCanvas("q2_slice","",1000,800);
+  TH1D* q2frame = new TH1D("q2frame",";Q^{2} [GeV^{2}];RMS(#DeltaQ^{2}/Q^{2})",1,0.5,50);
+  q2frame->GetYaxis()->SetTitleOffset(1.2);
+  q2frame->GetYaxis()->SetNdivisions(505);
+  q2frame->GetYaxis()->SetRangeUser(0.,0.2);
+  
+  q2frame->Draw();
+  ge_Q2SliceRes_EL->Draw("p same");
+  ge_Q2SliceRes_JB->Draw("p same");
+  ge_Q2SliceRes_DA->Draw("p same");
+  ge_Q2SliceRes_ES->Draw("p same");
+  ge_Q2SliceRes_SG->Draw("p same");
+
+  TLatex* tePICLabel_q2slice = new TLatex(0.15, 0.88, 
+					  Form("#splitline{#bf{ePIC} Performance %s, %s GeV}{ep #rightarrow e'p'#gamma, Q^{2} resolution}", campaign.Data(), energy.Data()));
+  tePICLabel_q2slice->SetNDC();
+  tePICLabel_q2slice->SetTextSize(0.04);
+  tePICLabel_q2slice->Draw("same");
+  
+  TLegend* lq2slice = new TLegend(0.69,0.64,0.99,0.85);
+  lq2slice->SetLineWidth(0);
+  lq2slice->SetFillStyle(0);
+  lq2slice->AddEntry(ge_Q2SliceRes_EL,"Electron","ep");
+  lq2slice->AddEntry(ge_Q2SliceRes_JB,"JB","ep");
+  lq2slice->AddEntry(ge_Q2SliceRes_DA,"DA","ep");
+  lq2slice->AddEntry(ge_Q2SliceRes_ES,"e#Sigma","ep");
+  lq2slice->AddEntry(ge_Q2SliceRes_SG,"#Sigma","ep");
+  lq2slice->Draw("same");
+
+  // Save figure
+  if(kSAVE) c_Q2slice->SaveAs(sFigsPath + "TDR_" + energy +"_Q2res_slice.png");
+  c_Q2slice->Close();
+  
+  // Resolutions: xB, binned
+  float xbedges[7]{1e-4, 5e-4, 7e-4, 1e-3, 5e-3, 7e-3, 1e-2};
+  int nxbslices = sizeof(xbedges)/sizeof(xbedges[0])-1;
+  Float_t xb_avg[6];
+  Float_t xb_avgerr[6];
+
+  Float_t xb_rms_el[6];
+  Float_t xb_rmserr_el[6];
+  Float_t xb_rms_jb[6];
+  Float_t xb_rmserr_jb[6];
+  Float_t xb_rms_da[6];
+  Float_t xb_rmserr_da[6];
+  Float_t xb_rms_es[6];
+  Float_t xb_rmserr_es[6];
+  Float_t xb_rms_sg[6];
+  Float_t xb_rmserr_sg[6];
+  
+  for(int i{0}; i < nxbslices; i++){
+    TH1D* temp_el = (TH1D*)h_xB_Res->ProjectionY("temp_el",h_xB_Res->ProjectionX()->FindBin(xbedges[i]),h_xB_Res->ProjectionX()->FindBin(xbedges[i+1]));
+    xb_rms_el[i] = temp_el->GetRMS();
+    xb_rmserr_el[i] = temp_el->GetRMSError();
+
+    TH1D* temp_jb = (TH1D*)h_xB_Res_JB->ProjectionY("temp_jb",h_xB_Res_JB->ProjectionX()->FindBin(xbedges[i]),h_xB_Res_JB->ProjectionX()->FindBin(xbedges[i+1]));
+    xb_rms_jb[i] = temp_jb->GetRMS();
+    xb_rmserr_jb[i] = temp_jb->GetRMSError();
+    
+    TH1D* temp_da = (TH1D*)h_xB_Res_DA->ProjectionY("temp_da",h_xB_Res_DA->ProjectionX()->FindBin(xbedges[i]),h_xB_Res_DA->ProjectionX()->FindBin(xbedges[i+1]));
+    xb_rms_da[i] = temp_da->GetRMS();
+    xb_rmserr_da[i] = temp_da->GetRMSError();
+    
+    TH1D* temp_es = (TH1D*)h_xB_Res_ES->ProjectionY("temp_es",h_xB_Res_ES->ProjectionX()->FindBin(xbedges[i]),h_xB_Res_ES->ProjectionX()->FindBin(xbedges[i+1]));
+    xb_rms_es[i] = temp_es->GetRMS();
+    xb_rmserr_es[i] = temp_es->GetRMSError();
+
+    TH1D* temp_sg = (TH1D*)h_xB_Res_SG->ProjectionY("temp_es",h_xB_Res_SG->ProjectionX()->FindBin(xbedges[i]),h_xB_Res_SG->ProjectionX()->FindBin(xbedges[i+1]));
+    xb_rms_sg[i] = temp_es->GetRMS();
+    xb_rmserr_sg[i] = temp_es->GetRMSError();
+    
+    h_xB_Res->GetXaxis()->SetRange(h_xB_Res->GetXaxis()->FindBin(xbedges[i]),h_xB_Res->GetXaxis()->FindBin(xbedges[i+1]));
+    xb_avg[i] = h_xB_Res->GetMean();
+    xb_avgerr[i] = 0;
+  }
+  
+  TGraphErrors* ge_xBSliceRes_EL = new TGraphErrors(nxbslices,xb_avg,xb_rms_el,xb_avgerr,xb_rmserr_el);
+  ge_xBSliceRes_EL->SetMarkerColor(kP6Blue);
+  ge_xBSliceRes_EL->SetMarkerStyle(20);
+  ge_xBSliceRes_EL->SetMarkerSize(1.5);
+  ge_xBSliceRes_EL->SetLineColor(kP6Blue);
+  ge_xBSliceRes_EL->SetLineWidth(2);
+  TGraphErrors* ge_xBSliceRes_JB = new TGraphErrors(nxbslices,xb_avg,xb_rms_jb,xb_avgerr,xb_rmserr_jb);
+  ge_xBSliceRes_JB->SetMarkerColor(kP6Yellow);
+  ge_xBSliceRes_JB->SetMarkerStyle(21);
+  ge_xBSliceRes_JB->SetMarkerSize(1.5);
+  ge_xBSliceRes_JB->SetLineColor(kP6Yellow);
+  ge_xBSliceRes_JB->SetLineWidth(2);
+  TGraphErrors* ge_xBSliceRes_DA = new TGraphErrors(nxbslices,xb_avg,xb_rms_da,xb_avgerr,xb_rmserr_da);
+  ge_xBSliceRes_DA->SetMarkerColor(kP6Red);
+  ge_xBSliceRes_DA->SetMarkerStyle(33);
+  ge_xBSliceRes_DA->SetMarkerSize(1.5);
+  ge_xBSliceRes_DA->SetLineColor(kP6Red);
+  ge_xBSliceRes_DA->SetLineWidth(2);
+  TGraphErrors* ge_xBSliceRes_ES = new TGraphErrors(nxbslices,xb_avg,xb_rms_es,xb_avgerr,xb_rmserr_es);
+  ge_xBSliceRes_ES->SetMarkerColor(kP6Grape);
+  ge_xBSliceRes_ES->SetMarkerStyle(34);
+  ge_xBSliceRes_ES->SetMarkerSize(1.5);
+  ge_xBSliceRes_ES->SetLineColor(kP6Grape);
+  ge_xBSliceRes_ES->SetLineWidth(2);
+  TGraphErrors* ge_xBSliceRes_SG = new TGraphErrors(nxbslices,xb_avg,xb_rms_sg,xb_avgerr,xb_rmserr_sg);
+  ge_xBSliceRes_SG->SetMarkerColor(kP6Gray);
+  ge_xBSliceRes_SG->SetMarkerStyle(47);
+  ge_xBSliceRes_SG->SetMarkerSize(1.5);
+  ge_xBSliceRes_SG->SetLineColor(kP6Gray);
+  ge_xBSliceRes_SG->SetLineWidth(2);
+
+  TCanvas* c_xBslice = new TCanvas("xb_slice","",1000,800);
+  gPad->SetLogx();
+  TH1D* xbframe = new TH1D("xbframe",";x_{B};RMS(#Deltax_{B}/x_{B})",1,1e-4,3e-2);
+  xbframe->GetYaxis()->SetTitleOffset(1.2);
+  xbframe->GetYaxis()->SetNdivisions(505);
+  xbframe->GetYaxis()->SetRangeUser(0.,0.5);
+
+  xbframe->Draw("");
+  ge_xBSliceRes_EL->Draw("p same");
+  ge_xBSliceRes_JB->Draw("p same");
+  ge_xBSliceRes_DA->Draw("p same");
+  ge_xBSliceRes_ES->Draw("p same");
+  ge_xBSliceRes_SG->Draw("p same");
+
+  TLatex* tePICLabel_xbslice = new TLatex(0.15, 0.88, 
+					  Form("#splitline{#bf{ePIC} Performance %s, %s GeV}{ep #rightarrow e'p'#gamma, x_{B} resolution}", campaign.Data(), energy.Data()));
+  tePICLabel_xbslice->SetNDC();
+  tePICLabel_xbslice->SetTextSize(0.04);
+  tePICLabel_xbslice->Draw("same");
+  
+  TLegend* lxbslice = new TLegend(0.15,0.59,0.45,0.80);
+  lxbslice->SetLineWidth(0);
+  lxbslice->SetFillStyle(0);
+  lxbslice->AddEntry(ge_xBSliceRes_EL,"Electron","ep");
+  lxbslice->AddEntry(ge_xBSliceRes_JB,"JB","ep");
+  lxbslice->AddEntry(ge_xBSliceRes_DA,"DA","ep");
+  lxbslice->AddEntry(ge_xBSliceRes_ES,"e#Sigma","ep");
+  lxbslice->AddEntry(ge_xBSliceRes_SG,"#Sigma","ep");
+  lxbslice->Draw("same");
+
+  // Save figure
+  if(kSAVE) c_xBslice->SaveAs(sFigsPath + "TDR_" + energy +"_xBres_slice.png");
+  c_xBslice->Close();
   
   return;
 }
