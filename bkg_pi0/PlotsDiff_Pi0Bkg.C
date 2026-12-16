@@ -207,6 +207,9 @@ void PlotsDiff_Pi0Bkg(TString campaign = "26.07.1", TString energy = "9x130", TS
 
 	    // Set title of histogram
 	    hBkg_Q2[q]->SetTitle(Form("DV#pi^{0}P bkg: %.2f<Q^{2}<%.2f GeV^{2}",binning.q2Low(q), binning.q2High(q)));
+	    
+	    gPad->SetRightMargin(0.13);
+	    hBkg_Q2[q]->GetZaxis()->SetTitle("DV#pi^{0}P/DVCS [%]");
 	      
 	  } // rof (t bins)
 	}   // rof (x bins)
