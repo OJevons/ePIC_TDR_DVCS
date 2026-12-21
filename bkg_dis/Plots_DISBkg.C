@@ -647,7 +647,8 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
   // Add cut line
   float ptm_hi = 0.9*h_pTmExc_DVCS->GetMaximum();
   TLine* lpTm_cut = new TLine(0.25,0.,0.25,ptm_hi);
-  lpTm_cut->SetLineColor(kRed);
+  lpTm_cut->SetLineColor(kP6Violet);
+  lpTm_cut->SetLineStyle(9);
   lpTm_cut->SetLineWidth(2);
   lpTm_cut->Draw();
   // Add legend
@@ -727,11 +728,13 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
     // Draw cut lines
     float sigmab0 = coplanb0_gausfit->Parameter(2);
     TLine* lCoplanB0_cutLeft = new TLine(TMath::Pi()-3*sigmab0,0.,TMath::Pi()-3*sigmab0,0.9*coplanb0_up);
-    lCoplanB0_cutLeft->SetLineColor(kRed);
+    lCoplanB0_cutLeft->SetLineColor(kP6Violet);
+    lCoplanB0_cutLeft->SetLineStyle(9);
     lCoplanB0_cutLeft->SetLineWidth(2);
     lCoplanB0_cutLeft->Draw();
     TLine* lCoplanB0_cutRight = new TLine(TMath::Pi()+3*sigmab0,0.,TMath::Pi()+3*sigmab0,0.9*coplanb0_up);
-    lCoplanB0_cutRight->SetLineColor(kRed);
+    lCoplanB0_cutRight->SetLineColor(kP6Violet);
+    lCoplanB0_cutRight->SetLineStyle(9);
     lCoplanB0_cutRight->SetLineWidth(2);
     lCoplanB0_cutRight->Draw();
   }
@@ -794,11 +797,13 @@ void Plots_DISBkg(TString campaign = "26.07.1", TString energy = "9x130", TStrin
     // Draw cut lines
     float sigmarp = coplanrp_gausfit->Parameter(2);
     TLine* lCoplanRP_cutLeft = new TLine(TMath::Pi()-3*sigmarp,0.,TMath::Pi()-3*sigmarp,0.9*coplanrp_up);
-    lCoplanRP_cutLeft->SetLineColor(kRed);
+    lCoplanRP_cutLeft->SetLineColor(kP6Violet);
+    lCoplanRP_cutLeft->SetLineStyle(9);
     lCoplanRP_cutLeft->SetLineWidth(2);
     lCoplanRP_cutLeft->Draw();
     TLine* lCoplanRP_cutRight = new TLine(TMath::Pi()+3*sigmarp,0.,TMath::Pi()+3*sigmarp,0.9*coplanrp_up);
-    lCoplanRP_cutRight->SetLineColor(kRed);
+    lCoplanRP_cutRight->SetLineColor(kP6Violet);
+    lCoplanRP_cutRight->SetLineStyle(9);
     lCoplanRP_cutRight->SetLineWidth(2);
     lCoplanRP_cutRight->Draw();
   }
